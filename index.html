@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#29281f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Range Ready">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="description" content="Your Western closet, weather-aware outfits, and personal style rules. Works offline.">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="./icons/icon-192.png">
+  <title>Range Ready — Outfit Calculator</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">♞</div>
+        <div>
+          <div class="brand-name">RANGE READY</div>
+          <div class="brand-note">A western outfit calculator</div>
+        </div>
+      </div>
+      <div class="local-note" id="connection-status">Local closet · offline-ready</div>
+    </header>
+    <nav class="tabs" aria-label="App sections">
+      <button type="button" class="active" data-tab="calculator" aria-current="page">Outfit</button>
+      <button type="button" data-tab="closet">Closet</button>
+      <button type="button" data-tab="chat">Stylist</button>
+      <button type="button" data-tab="settings">Settings</button>
+    </nav>
+    <p id="app-status" class="notice" role="status" hidden></p>
+    <noscript><p>This app needs JavaScript to store your closet and calculate outfits.</p></noscript>
+
+    <div id="calculator-view" data-view="calculator">
+    <section class="intro">
+      <div>
+        <h1>Dress for the day.<br>Keep it yours.</h1>
+        <p>Choose the kind of cowboy you want to feel like, set the day's conditions, and pull a look from your actual closet.</p>
+      </div>
+      <div class="today" id="today-label"></div>
+    </section>
+
+    <section class="panel controls" aria-labelledby="preferences-heading">
+      <div class="section-heading">
+        <h2 id="preferences-heading">Set the tone</h2>
+        <span class="eyebrow">01 / Your day</span>
+      </div>
+      <div class="looks" id="looks" role="group" aria-label="Choose a look"></div>
+      <div class="control-grid">
+        <div class="control">
+          <label for="palette-range">Main color family <span class="value" id="palette-name"></span></label>
+          <div class="color-spectrum"><input id="palette-range" type="range" min="0" max="6" step="1" value="1" aria-label="Main color family"></div>
+          <div class="range-ends"><span>Earth</span><span>Cool</span><span>Rust</span></div>
+          <div class="palette-preview" id="palette-preview"></div>
+        </div>
+        <div class="control">
+          <label for="accent-select">Accent color</label>
+          <select class="accent-select" id="accent-select">
+            <option value="cream">Cream / ivory</option>
+            <option value="rust">Rust / copper</option>
+            <option value="denim">Denim blue</option>
+            <option value="olive">Olive</option>
+            <option value="black">Black</option>
+            <option value="silver">Silver / steel</option>
+            <option value="gold">Warm gold</option>
+          </select>
+        </div>
+        <div class="control">
+          <label for="weather-range">Temperature <span class="value"><span id="weather-value">55</span>°F</span></label>
+          <input id="weather-range" type="range" min="-50" max="130" step="1" value="55">
+          <div class="range-ends"><span>Cold</span><span>Mild</span><span>Hot</span></div>
+        </div>
+        <div class="form-grid">
+          <div class="field full"><label for="day-notes">Notes for today</label><textarea id="day-notes" maxlength="2000" placeholder="e.g. cleaner boots, quieter details, warmer outerwear"></textarea></div>
+        </div>
+        <div class="toggle-row">
+          <label><input id="wear-hat" type="checkbox" checked> Include a hat</label>
+          <label><input id="use-layer" type="checkbox" checked> Include an outer layer (cold-weather rules take priority)</label>
+        </div>
+        <details class="category-options">
+          <summary>Choose / lock pieces by category</summary>
+          <p class="hint">Leave on Auto for a recommendation. Weather limits and saved rejection rules override unsuitable selections.</p>
+          <div id="category-controls" class="form-grid"></div>
+        </details>
+        <div class="control">
+          <label for="polish-range">Work to polished <span class="value" id="polish-value">Balanced</span></label>
+          <input id="polish-range" type="range" min="0" max="100" step="1" value="40">
+          <div class="range-ends"><span>Hard-use</span><span>Town-ready</span></div>
+        </div>
+      </div>
+      <div class="generate-row">
+        <div class="hint">A good outfit is about the job, weather, and what you’ll actually wear—not checking every cowboy box.</div>
+        <button class="button-primary" id="generate-button">Generate Outfit →</button>
+      </div>
+    </section>
+
+    <div class="result-grid">
+      <section class="panel outfit-panel" aria-live="polite">
+        <div class="outfit-title">
+          <div>
+            <span class="eyebrow">02 / Outfit pulled</span>
+            <h2 id="outfit-title">Your everyday western</h2>
+            <p id="outfit-subtitle">A starting point built from your closet.</p>
+          </div>
+          <span class="tag" id="look-tag">EVERYDAY</span>
+        </div>
+        <div class="lookboard" id="lookboard"></div>
+        <div class="outfit-list" id="outfit-list"></div>
+        <div class="weather-card">
+          <div><strong id="weather-tip-title">Weather note</strong><span id="weather-tip">Set the temperature to get a useful layering nudge.</span></div>
+          <div class="weather-temp" id="weather-temp">55°</div>
+        </div>
+        <div class="wear-note" id="wear-note"></div>
+        <details class="category-options">
+          <summary>Reject a piece or pairing</summary>
+          <form id="reject-form" class="form-grid">
+            <div class="field"><label for="reject-first">Piece</label><select id="reject-first" required></select></div>
+            <div class="field"><label for="reject-second">Pairing (optional)</label><select id="reject-second"></select></div>
+            <div class="field full"><label for="reject-note">What didn't work?</label><input id="reject-note" maxlength="500" placeholder="e.g. Too much hardware together"></div>
+            <button type="submit" class="button-secondary">Save rejection & regenerate</button>
+          </form>
+        </details>
+      </section>
+    </div>
+    </div>
+      <section id="closet-view" data-view="closet" class="panel side-panel" hidden>
+        <div class="registry-header">
+          <h2>Your closet</h2>
+          <span class="count-pill" id="item-count">0 pieces</span>
+        </div>
+        <p>Your original pieces are preloaded. Correct assumed colors and construction with Edit. New pieces and photos stay on this device unless you export them.</p>
+        <label for="closet-filter">Category</label>
+        <select id="closet-filter" class="accent-select"><option value="">All categories</option></select>
+        <div class="registry-list" id="registry-list"></div>
+        <details class="add-form" id="add-details">
+          <summary id="form-heading">＋ Add a piece to the registry</summary>
+          <form id="add-item-form">
+            <div class="form-grid">
+              <div class="field">
+                <label for="item-category">Category</label>
+                <select id="item-category" required></select>
+              </div>
+              <div class="field">
+                <label for="item-color">Main color</label>
+                <select id="item-color" required></select>
+              </div>
+              <div class="field full">
+                <label for="item-name">Item name / label</label>
+                <input id="item-name" maxlength="240" placeholder="e.g. Brown canvas chore coat" required>
+              </div>
+              <div class="field">
+                <label for="item-accent">Accent</label>
+                <select id="item-accent">
+                  <option value="none">None / subtle</option>
+                  <option value="cream">Cream / ivory</option>
+                  <option value="rust">Rust / copper</option>
+                  <option value="denim">Denim blue</option>
+                  <option value="olive">Olive</option>
+                  <option value="black">Black</option>
+                  <option value="silver">Silver / steel</option>
+                  <option value="gold">Warm gold</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="item-warmth">Warmth (for layers)</label>
+                <select id="item-warmth">
+                  <option value="0">Light / no insulation</option>
+                  <option value="1">Midweight</option>
+                  <option value="2">Warm</option>
+                  <option value="3">Very warm</option>
+                </select>
+              </div>
+              <div class="field full">
+                <label for="item-type">Construction / type</label>
+                <select id="item-type">
+                  <option value="auto">Infer from name and style notes</option>
+                  <option value="felt">Felt hat</option>
+                  <option value="straw">Straw hat</option>
+                  <option value="cap">Cap</option>
+                  <option value="long">Long-sleeve shirt</option>
+                  <option value="short">Short-sleeve shirt</option>
+                  <option value="jacket">Jacket / coat</option>
+                  <option value="vest">Vest</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="item-min-temp">Minimum temperature °F</label>
+                <input id="item-min-temp" type="number" min="-50" max="130" placeholder="Automatic">
+              </div>
+              <div class="field">
+                <label for="item-max-temp">Maximum temperature °F</label>
+                <input id="item-max-temp" type="number" min="-50" max="130" placeholder="Automatic">
+              </div>
+              <div class="field full">
+                <label for="item-tags">Style notes <span class="value">optional</span></label>
+                <input id="item-tags" maxlength="1000" placeholder="e.g. work, clean, rodeo, casual">
+              </div>
+              <div class="field full">
+                <label for="item-photo">Photo <span class="value">optional, kept on this device</span></label>
+                <input id="item-photo" type="file" accept="image/*">
+                <label for="item-camera">Or take a photo</label>
+                <input id="item-camera" type="file" accept="image/*" capture="environment">
+                <div id="existing-photo"></div>
+                <label><input id="remove-photo" type="checkbox" style="width:auto"> Remove existing photo</label>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="button-secondary" id="save-piece" type="submit">Save piece</button>
+              <button class="button-secondary" id="cancel-edit" type="button" hidden>Cancel</button>
+              <span class="status" id="form-status" role="status"></span>
+            </div>
+          </form>
+        </details>
+      </section>
+
+    <section id="chat-view" data-view="chat" class="panel side-panel" hidden>
+      <h2>Personal stylist</h2>
+      <p id="chat-mode">Local stylist: weather rules and supported commands work offline.</p>
+      <div id="chat-log" class="chat-log" role="log" aria-label="Stylist conversation"></div>
+      <form id="chat-form" class="form-grid">
+        <div class="field full"><label for="chat-message">Ask or give feedback</label><textarea id="chat-message" maxlength="2000" required placeholder="Swap the boots for something cleaner. Make this warmer. Remember: I prefer quieter details."></textarea></div>
+        <div class="field full"><label><input id="remember-feedback" type="checkbox" checked> Save this feedback as a local style rule</label></div>
+        <button type="submit" class="button-primary" id="send-chat">Send to stylist</button>
+      </form>
+      <p class="hint">All saved feedback is sent with future AI requests. Local mode understands warmer, cleaner, simpler, avoid straw, and swap boots; other notes are saved for an AI stylist, not interpreted locally.</p>
+    </section>
+
+    <section id="settings-view" data-view="settings" class="panel side-panel" hidden>
+      <h2>Settings & backups</h2>
+      <p>IndexedDB gives photos more room than localStorage, but iOS can still clear website data. Export regularly. Safari and a Home Screen install may have separate storage; transfer a backup if needed.</p>
+      <div class="actions">
+        <button id="export-closet" type="button" class="button-primary">Export Closet (JSON)</button>
+        <button id="import-button" type="button" class="button-secondary">Import Closet (JSON)</button>
+        <input id="import-file" type="file" accept=".json,application/json" hidden>
+        <button id="persist-storage" type="button" class="button-secondary">Request persistent storage</button>
+      </div>
+      <p class="hint">Import replaces this device's closet, preferences and rules after confirmation. Export the current closet first. Backups include photos but not your proxy access password. Legacy Range Ready exports are accepted.</p>
+      <p id="storage-status" class="status"></p>
+      <h3>AI connection (optional)</h3>
+      <p class="hint">Without a proxy, the local engine still works offline. A configured proxy receives your message, closet labels/tags (not photos), current outfit, preferences and all saved rules. Only connect a backend you trust.</p>
+      <form id="ai-settings" class="form-grid">
+        <div class="field full"><label for="ai-endpoint">HTTPS backend endpoint</label><input id="ai-endpoint" type="url" maxlength="2048" placeholder="https://your-worker.workers.dev/"></div>
+        <div class="field full"><label for="proxy-token">Proxy access password (this session only)</label><input id="proxy-token" type="password" autocomplete="off" placeholder="Not your AI provider API key"></div>
+        <div class="field full"><label><input id="ai-consent" type="checkbox"> Allow sending my closet metadata and style rules to this endpoint when I use chat</label></div>
+        <button type="submit" class="button-secondary">Save connection</button>
+      </form>
+      <p class="hint">Never paste an AI provider API key here. The included Cloudflare Worker keeps provider secrets on the server. Hosting this app is free on GitHub Pages; AI usage depends on provider quotas/pricing.</p>
+      <h3>Style memory / rules</h3>
+      <p class="hint">Rejections are enforced locally. Text rules remain verbatim; only supported commands affect local calculations. Delete outdated feedback below.</p>
+      <form id="rule-form" class="form-grid">
+        <div class="field full"><label for="rule-text">Add a preference</label><input id="rule-text" maxlength="2000" required placeholder="I prefer simpler details"></div>
+        <button class="button-secondary" type="submit">Save rule</button>
+      </form>
+      <div id="rules-list"></div>
+      <h3>Install on iPhone</h3>
+      <p>Open your permanent GitHub Pages URL in Safari, tap Share, then Add to Home Screen. Open the installed app online once to cache the shell. Export / import to transfer a closet from another address or browser.</p>
+      <p><a href="./README.md">Deployment, migration & proxy instructions</a> · <a href="./migration.html">Legacy closet exporter</a></p>
+    </section>
+    <p class="footnote">Temperature is manually entered; wind, rain, activity, and personal comfort still matter. Local rules always check AI item selections before applying them.</p>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

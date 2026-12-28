@@ -1,0 +1,14 @@
+name = "range-ready-stylist"
+main = "index.js"
+compatibility_date = "2025-01-01"
+
+[vars]
+# Set to the exact Pages origin, without the /range-ready path or a trailing slash.
+ALLOWED_ORIGIN = "https://YOUR-USERNAME.github.io"
+
+[ai]
+binding = "AI"
+
+# Add CLIENT_TOKEN as a secret using the Cloudflare dashboard or `wrangler secret put`.
+# Optional OPENAI_API_KEY and OPENAI_MODEL use OpenAI instead of the Workers AI binding.
+# Do not put secret values in this file or any public frontend file.
